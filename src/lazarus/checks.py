@@ -61,6 +61,7 @@ DEFAULT_RUNNERS: dict[str, Callable] = {
     "http_health": http_get_status,
     "service": ssh_run,
     "disk": ssh_run,
+    "inodes": ssh_run,
     "memory": ssh_run,
     "load": ssh_run,
     "swap": ssh_run,
@@ -105,7 +106,7 @@ def _check_service(host: Host, check: Check, runner: Callable) -> CheckResult:
 
 
 def _used_percent(df_output: str) -> int | None:
-    """The Capacity column of `df -P` for the one filesystem asked about."""
+    """The Capacity (or IUse%) column of `df -P` / `df -Pi` for the one filesystem asked about."""
     lines = [ln for ln in df_output.splitlines() if ln.strip()]
     if len(lines) < 2:
         return None
@@ -116,9 +117,18 @@ def _used_percent(df_output: str) -> int | None:
 
 
 def _check_disk(host: Host, check: Check, runner: Callable) -> CheckResult:
+    return _check_df(host, check, runner, "df -P")
+
+
+def _check_inodes(host: Host, check: Check, runner: Callable) -> CheckResult:
+    # A filesystem out of inodes refuses new files while df -P still shows free space
+    return _check_df(host, check, runner, "df -Pi")
+
+
+def _check_df(host: Host, check: Check, runner: Callable, df: str) -> CheckResult:
     detail = {"path": check.path}
     try:
-        command = f"df -P {shlex.quote(check.path or '')}"
+        command = f"{df} {shlex.quote(check.path or '')}"
         code, output = runner(
             host.address, host.ssh_user, command, check.timeout_seconds, **ssh_options(host)
         )
@@ -248,6 +258,7 @@ _DISPATCH: dict[str, Callable[[Host, Check, Callable], CheckResult]] = {
     "http_health": _check_http,
     "service": _check_service,
     "disk": _check_disk,
+    "inodes": _check_inodes,
     "memory": _check_memory,
     "load": _check_load,
     "swap": _check_swap,

@@ -52,7 +52,7 @@ def _reason(result: CheckResult) -> str | None:
 def _target(check: Check) -> str | None:
     if check.type == "service":
         return check.name
-    if check.type == "disk":
+    if check.type in ("disk", "inodes"):
         return check.path
     return check.url or (str(check.port) if check.port else None)
 

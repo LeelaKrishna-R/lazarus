@@ -105,6 +105,9 @@ hosts:
       - type: disk           # ssh <host> df -P <path>; fails past max_percent (default 90)
         path: /
         max_percent: 90
+      - type: inodes         # ssh <host> df -Pi <path>; a disk out of inodes refuses new files with space free
+        path: /
+        max_percent: 90
       - type: memory         # ssh <host> cat /proc/meminfo; MemTotal less MemAvailable past max_percent
         max_percent: 90
       - type: load           # ssh <host> 5-minute load as a percent of its cores (100 = load equals cores)
@@ -120,7 +123,7 @@ hosts:
 ```
 
 A remediation's `on` is the incident it answers: `host_unreachable`, `http_unhealthy`,
-`service_down`, `disk_full`, `memory_high`, `load_high` or `swap_high`. The config is
+`service_down`, `disk_full`, `inodes_full`, `memory_high`, `load_high` or `swap_high`. The config is
 refused if `on` is anything else, or names an incident no check on that host opens,
 because either way the action could never run.
 
