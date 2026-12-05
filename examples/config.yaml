@@ -5,7 +5,7 @@ alerting:
 hosts:
   - name: friday-nuc
     address: friday.example.com
-    ssh_user: krishna
+    ssh_user: admin
     checks:
       - type: reachable
         port: 7777

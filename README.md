@@ -1,6 +1,6 @@
 # lazarus
 
-[![CI](https://github.com/LeelaKrishna-R/lazarus/actions/workflows/ci.yml/badge.svg)](https://github.com/LeelaKrishna-R/lazarus/actions/workflows/ci.yml)
+[![CI](https://github.com/omnifern/lazarus/actions/workflows/ci.yml/badge.svg)](https://github.com/omnifern/lazarus/actions/workflows/ci.yml)
 
 **Self-healing monitor for homelab/edge infra — detects failures, auto-remediates, alerts.**
 
@@ -89,7 +89,7 @@ alerting:
 hosts:
   - name: friday-nuc
     address: friday.example.com
-    ssh_user: krishna
+    ssh_user: admin
     ssh_port: 22             # optional: the port service/disk/memory/load/swap checks and remediations ssh to
     checks:
       - type: reachable      # TCP connect
